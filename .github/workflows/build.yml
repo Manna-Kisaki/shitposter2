@@ -1,0 +1,29 @@
+name: Build NativeTrainer ASI
+
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Check Platform Toolset
+        shell: pwsh
+        run: |
+          Select-String -Path "trainer/samples/NativeTrainer/NativeTrainer.vcxproj" -Pattern "PlatformToolset"
+
+      - name: Build NativeTrainer
+        shell: pwsh
+        run: |
+          msbuild trainer/samples/NativeTrainer/NativeTrainer.vcxproj /m /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NativeTrainer-ASI
+          path: trainer/samples/NativeTrainer/bin/Release/NativeTrainer.asi
+          if-no-files-found: error
